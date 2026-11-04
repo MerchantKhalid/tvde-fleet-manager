@@ -137,6 +137,34 @@ router.post('/batch', async (req, res) => {
   res.redirect(`/settlements?from=${weekStart}&to=${weekEnd}`);
 });
 
+
+
+// All paid 
+// MARK ALL PENDING AS PAID — only the settlements in the currently filtered date range
+router.post('/pay-all', async (req, res) => {
+  const { from, to } = req.body;
+  if (!from && !to) return res.redirect('/settlements');
+
+  const where = { status: 'PENDING', weekStart: {} };
+  if (from) where.weekStart.gte = new Date(from);
+  if (to) where.weekStart.lte = new Date(to);
+
+  await prisma.weeklySettlement.updateMany({
+    where,
+    data: { status: 'PAID', paidAt: new Date() },
+  });
+  res.redirect(`/settlements${buildQuery(req.body)}`);
+});
+
+
+
+
+
+
+
+
+
+
 // MARK AS PAID
 router.post('/:id/pay', async (req, res) => {
   await prisma.weeklySettlement.update({

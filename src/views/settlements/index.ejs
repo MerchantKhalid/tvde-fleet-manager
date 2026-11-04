@@ -75,13 +75,22 @@
       <div class="kpi"><div class="label">Uber Total</div><div class="value">€<%= totUber.toFixed(2) %></div></div>
       <div class="kpi"><div class="label">Bolt Total</div><div class="value">€<%= totBolt.toFixed(2) %></div></div>
       <div class="kpi"><div class="label">Gross (Uber + Bolt)</div><div class="value">€<%= totGross.toFixed(2) %></div></div>
-      <div class="kpi"><div class="label">Net Paid Total</div><div class="value">€<%= totNet.toFixed(2) %></div></div>
+            <div class="kpi"><div class="label">Net Paid Total</div><div class="value">€<%= totNet.toFixed(2) %></div></div>
     </div>
+
+    <%
+      const pending = settlements.filter(s => s.status === 'PENDING');
+      const pendingNet = pending.reduce((a, s) => a + s.netPaid, 0);
+    %>
+    <% if (pending.length > 0) { %>
+      <form method="POST" action="/settlements/pay-all" style="padding:14px 16px 0;"
+            onsubmit="return confirm('Mark all <%= pending.length %> pending settlement(s) shown here as PAID? Total: €<%= pendingNet.toFixed(2) %>');">
+        <input type="hidden" name="from" value="<%= from %>">
+        <input type="hidden" name="to" value="<%= to %>">
+        <button class="btn" type="submit">Mark all as paid (<%= pending.length %> pending · €<%= pendingNet.toFixed(2) %>)</button>
+      </form>
+    <% } %>
   <% } %>
-
-
-
-
 
 
   <div class="table-scroll">
