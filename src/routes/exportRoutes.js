@@ -394,8 +394,8 @@ router.get('/all-payslips', async (req, res) => {
   }
 
   // Header
-  doc.fontSize(17).font('Helvetica-Bold').fillColor('#000').text('ALL DRIVER PAYSLIPS', { align: 'center' });
-  doc.fontSize(9).font('Helvetica').fillColor('#666').text(
+  doc.fontSize(17).font('Helvetica-Bold').fillColor('#4338ca').text('ALL DRIVER PAYSLIPS', { align: 'center' });
+  doc.fontSize(9).font('Helvetica').fillColor('#6b7194').text(
     `${from ? 'FROM: ' + dayjs(from).format('DD MMM YYYY').toUpperCase() + '   ' : ''}${to ? 'TO: ' + dayjs(to).format('DD MMM YYYY').toUpperCase() : ''}   |   GENERATED ${dayjs().format('DD MMM YYYY HH:mm').toUpperCase()}   |   ${settlements.length} RECORD(S)`,
     { align: 'center' }
   );
@@ -421,8 +421,8 @@ router.get('/all-payslips', async (req, res) => {
   const tableLeft = doc.page.margins.left;
   const tableWidth = cols.reduce((a, c) => a + c.width, 0);
   const rowHeight = 20;
-  const headerColor = '#2b3a55';
-  const stripeColor = '#f2f4f8';
+  const headerColor = '#4338ca';
+  const stripeColor = '#f5f3ff';
 
   function drawHeaderRow(y) {
     doc.rect(tableLeft, y, tableWidth, rowHeight).fill(headerColor);
@@ -502,7 +502,7 @@ router.get('/all-payslips', async (req, res) => {
   // Bottom border + totals row
   doc.moveTo(tableLeft, y).lineTo(tableLeft + tableWidth, y).strokeColor('#999').stroke();
   y += 3;
-  doc.rect(tableLeft, y, tableWidth, rowHeight + 4).fill('#e8ecf3');
+  doc.rect(tableLeft, y, tableWidth, rowHeight + 4).fill('#e0e7ff');
   doc.fillColor('#000');
   y += 6;
 
@@ -546,17 +546,24 @@ router.get('/pdf/:settlementId', async (req, res) => {
 
 // Renders a full-page, styled weekly payslip onto an open PDFDocument.
 // Shared design between the admin "Weekly Settlements" PDF button and the driver portal download.
+// Renders a full-page, styled weekly payslip onto an open PDFDocument.
+// Shared design between the admin "Weekly Settlements" PDF button and the driver portal download.
 function buildPayslipPDF(doc, settlement) {
   const pageWidth = doc.page.width;
   const marginX = 50;
   const contentWidth = pageWidth - marginX * 2;
 
-  const navy = '#111827';
-  const green = '#16a34a';
-  const red = '#dc2626';
-  const gray = '#6b7280';
-  const lightGray = '#f3f4f6';
-  const border = '#e5e7eb';
+  // Palette: indigo -> violet brand, cyan accent, emerald for money-in
+  const navy = '#1e1b4b';        // main text (deep indigo)
+  const brand1 = '#4f46e5';      // indigo
+  const brand2 = '#7c3aed';      // violet
+  const accent = '#22d3ee';      // cyan accent stripe
+  const green = '#059669';
+  const mint = '#a7f3d0';        // net paid amount on gradient
+  const red = '#e11d48';
+  const gray = '#6b7194';
+  const lightGray = '#f5f3ff';   // soft lavender
+  const border = '#e0e7ff';
 
   const gross = settlement.uberGross + settlement.boltGross;
   const deductions =
@@ -564,19 +571,23 @@ function buildPayslipPDF(doc, settlement) {
     settlement.viaVerde + settlement.otherDeductions;
 
   // ---- Header band ----
-  doc.rect(0, 0, pageWidth, 110).fill(navy);
+  const headerGrad = doc.linearGradient(0, 0, pageWidth, 110);
+  headerGrad.stop(0, brand1).stop(1, brand2);
+  doc.rect(0, 0, pageWidth, 110).fill(headerGrad);
+  doc.rect(0, 110, pageWidth, 4).fill(accent);
   doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(20).text('BDCars Fleet', marginX, 34);
-  doc.font('Helvetica').fontSize(11).fillColor('#cbd5e1').text('Weekly Payslip', marginX, 60);
+  doc.font('Helvetica').fontSize(11).fillColor('#e0e7ff').text('Weekly Payslip', marginX, 60);
 
   const weekLabel = `${dayjs(settlement.weekStart).format('DD MMM YYYY')}  –  ${dayjs(settlement.weekEnd).format('DD MMM YYYY')}`;
   doc.font('Helvetica-Bold').fontSize(11).fillColor('#ffffff')
     .text(weekLabel, marginX, 34, { width: contentWidth, align: 'right' });
-  doc.font('Helvetica').fontSize(9).fillColor('#cbd5e1')
+  doc.font('Helvetica').fontSize(9).fillColor('#e0e7ff')
     .text(`Status: ${settlement.status}`, marginX, 52, { width: contentWidth, align: 'right' });
 
   // ---- Driver info card ----
   let y = 132;
-  doc.roundedRect(marginX, y, contentWidth, 60, 6).fill(lightGray);
+  doc.roundedRect(marginX, y, contentWidth, 60, 8).fill(lightGray);
+  doc.roundedRect(marginX, y, 4, 60, 2).fill(brand2);
   const colWidth = contentWidth / 3;
   const infoCol = (x, label, value) => {
     doc.font('Helvetica').fontSize(8).fillColor(gray).text(label.toUpperCase(), x, y + 14, { width: colWidth - 16 });
@@ -588,7 +599,7 @@ function buildPayslipPDF(doc, settlement) {
 
   // ---- Earnings breakdown table ----
   y += 90;
-  doc.font('Helvetica-Bold').fontSize(10).fillColor(navy).text('EARNINGS', marginX, y);
+  doc.font('Helvetica-Bold').fontSize(10).fillColor(brand1).text('EARNINGS', marginX, y);
   y += 20;
 
   const row = (label, value, opts = {}) => {
@@ -604,13 +615,13 @@ function buildPayslipPDF(doc, settlement) {
     y += 26;
   };
 
-  row('Uber Earnings', settlement.uberGross, { zebra: true });
-  row('Bolt Earnings', settlement.boltGross);
+  row('Uber Earnings', settlement.uberGross, { zebra: true, color: green });
+  row('Bolt Earnings', settlement.boltGross, { color: green });
   doc.moveTo(marginX, y - 4).lineTo(marginX + contentWidth, y - 4).strokeColor(border).stroke();
-  row('Gross Total', gross, { bold: true });
+  row('Gross Total', gross, { bold: true, color: green });
 
   y += 14;
-  doc.font('Helvetica-Bold').fontSize(10).fillColor(navy).text('DEDUCTIONS', marginX, y);
+  doc.font('Helvetica-Bold').fontSize(10).fillColor(brand1).text('DEDUCTIONS', marginX, y);
   y += 20;
 
   row('Fleet Charge', settlement.fleetCharge, { zebra: true, negative: true, color: red });
@@ -623,9 +634,11 @@ function buildPayslipPDF(doc, settlement) {
 
   // ---- Net paid highlight box ----
   y += 20;
-  doc.roundedRect(marginX, y, contentWidth, 56, 6).fill(navy);
-  doc.font('Helvetica').fontSize(10).fillColor('#cbd5e1').text('NET PAID', marginX + 18, y + 14);
-  doc.font('Helvetica-Bold').fontSize(20).fillColor(green)
+  const netGrad = doc.linearGradient(marginX, y, marginX + contentWidth, y + 56);
+  netGrad.stop(0, brand1).stop(1, brand2);
+  doc.roundedRect(marginX, y, contentWidth, 56, 10).fill(netGrad);
+  doc.font('Helvetica').fontSize(10).fillColor('#e0e7ff').text('NET PAID', marginX + 18, y + 23);
+  doc.font('Helvetica-Bold').fontSize(20).fillColor(mint)
     .text(`€${settlement.netPaid.toFixed(2)}`, marginX, y + 12, { width: contentWidth - 18, align: 'right' });
 
   // ---- Footer ----

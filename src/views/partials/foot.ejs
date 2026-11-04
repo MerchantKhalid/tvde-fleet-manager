@@ -5,7 +5,14 @@
     var menuBtn = document.getElementById('menuBtn');
     var sidebar = document.getElementById('sidebar');
     var overlay = document.getElementById('sidebarOverlay');
-    if (!menuBtn || !sidebar || !overlay) return;
+        if (!menuBtn || !sidebar || !overlay) return;
+
+    // Highlight the current page in the sidebar
+    var path = window.location.pathname;
+    sidebar.querySelectorAll('a.nav-item').forEach(function (a) {
+      var h = a.getAttribute('href');
+      if (h === '/' ? path === '/' : path === h || path.indexOf(h + '/') === 0) a.classList.add('active');
+    });
 
     function closeMenu() {
       sidebar.classList.remove('open');
