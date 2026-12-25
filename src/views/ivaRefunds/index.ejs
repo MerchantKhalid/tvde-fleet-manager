@@ -43,52 +43,52 @@
       <% if (from || to) { %> <a class="btn secondary" href="/iva-refunds">Clear</a> <% } %>
     </div>
   </form>
-  <div class="table-scroll">
+  
+
+    <div class="table-scroll">
   <table class="iva-table">
     <colgroup>
-      <col style="width:12%">
-      <col style="width:17%">
-      <col style="width:9%">
-      <col style="width:9%">
-      <col style="width:8%">
-      <col style="width:13%">
-      <col style="width:32%">
+      <col style="width:30%">
+      <col style="width:22%">
+      <col style="width:16%">
+      <col style="width:14%">
+      <col style="width:18%">
     </colgroup>
     <tr>
-      <th>Driver</th><th>Working Days (IVA Period)</th><th>Amount Withheld</th>
-      <th>Receipt Ref</th><th>Status</th><th>Paid On</th><th class="col-actions">Actions</th>
+      <th>Driver</th>
+      <th>IVA Issue Date</th>
+      <th>Amount</th>
+      <th>Status</th>
+      <th class="col-actions">Action</th>
     </tr>
     <% refunds.forEach(r => { %>
       <tr>
         <td><a class="driver-link" href="/drivers/<%= r.driver.id %>"><%= r.driver.name %></a></td>
-        <td class="period-cell">
-          <% if (r.periodStart && r.periodEnd) { %>
-            <%= r.periodStart.toISOString().slice(0,10) %> <span class="period-sep">→</span> <%= r.periodEnd.toISOString().slice(0,10) %>
-          <% } else { %>
-            <%= r.period %>
-          <% } %>
+        <td>
+          <%= r.periodStart ? r.periodStart.toISOString().slice(0,10) : r.period %>
         </td>
         <td>€<%= r.amount.toFixed(2) %></td>
-        <td><%= r.receiptRef || '-' %></td>
         <td><span class="badge <%= r.status === 'REFUNDED' ? 'ok' : 'warn' %>"><%= r.status === 'REFUNDED' ? 'PAID' : 'PENDING' %></span></td>
-        <td><%= r.refundedAt ? r.refundedAt.toISOString().slice(0,10) : '-' %></td>
         <td class="actions-cell">
           <% if (r.status === 'WITHHELD') { %>
-            <form class="refund-form" method="POST" action="/iva-refunds/<%= r.id %>/refund">
-              <div class="refund-inputs">
-                <input type="date" name="refundDate" title="Date the fleet refunds the IVA" class="refund-input" aria-label="Refund date">
-                <input name="receiptRef" placeholder="Receipt ref" class="refund-input" aria-label="Receipt reference">
-              </div>
-              <button class="btn btn-sm" type="submit">Mark Paid</button>
-            </form>
+            <details class="mark-paid">
+              <summary class="btn btn-sm">Mark Paid</summary>
+              <form method="POST" action="/iva-refunds/<%= r.id %>/refund" class="mark-paid-form">
+                <input type="date" name="refundDate" title="Paid date (empty = today)" aria-label="Paid date">
+                <input name="receiptRef" placeholder="Receipt ref (optional)" aria-label="Receipt reference">
+                <button class="btn btn-sm" type="submit">Confirm</button>
+              </form>
+            </details>
           <% } else { %>
-            <span class="muted-dash">—</span>
+            <span class="muted-dash" title="Paid on <%= r.refundedAt ? r.refundedAt.toISOString().slice(0,10) : '' %>">
+              <%= r.refundedAt ? r.refundedAt.toISOString().slice(0,10) : '—' %>
+            </span>
           <% } %>
         </td>
       </tr>
     <% }) %>
     <% if (refunds.length === 0) { %>
-      <tr><td colspan="7" class="empty-row">No IVA refunds found for this range.</td></tr>
+      <tr><td colspan="5" class="empty-row">No IVA refunds found for this range.</td></tr>
     <% } %>
   </table>
   </div>

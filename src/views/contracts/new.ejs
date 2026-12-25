@@ -127,6 +127,8 @@
         <input class="c-input" data-f="signing_date" placeholder="ex: 11 de julho de 2026">
       </fieldset>
 
+      <%- include('../partials/sealToggle') %>
+
       <div class="c-actions">
         <button class="btn" onclick="window.print()" type="button">Descarregar PDF</button>
         <button class="btn secondary" onclick="resetContractForm()" type="button">Limpar dados do motorista</button>
@@ -232,20 +234,25 @@
         <li>Em tudo o que estiver omisso no presente contrato, aplicam-se as normas constantes da legislação em vigor para a prestação do serviço em causa.</li>
       </ul>
 
+      <div class="c-closing">
       <p>Feito e assinado a <span class="c-fill" data-out="signing_date"></span>, em dois exemplares de igual conteúdo e valor, ficando um exemplar na posse de cada uma das partes contraentes.</p>
 
       <div class="c-sign-block">
         <div>
           Pela EMPRESA,
+          <%- include('../partials/sealImages') %>
           <div class="c-sign-line"><span class="c-fill" data-out="company_name"></span> — NIF <span class="c-fill" data-out="company_nif"></span></div>
+          <%- include('../partials/sealStamp') %>
         </div>
         <div>
           O PRESTADOR,
+          <div class="c-sign-area"></div>
           <div class="c-sign-line"><span class="c-fill" data-out="driver_name"></span></div>
         </div>
       </div>
     </div>
-  </div>
+      </div>
+      </div>
 </div>
 
 <script>

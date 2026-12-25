@@ -69,6 +69,8 @@
         <input class="c-input" data-f="signing_date" placeholder="dd/mm/aaaa">
       </fieldset>
 
+      <%- include('../partials/sealToggle') %>
+
       <div class="c-actions">
         <button class="btn" onclick="window.print()" type="button">Descarregar PDF</button>
         <button class="btn secondary" onclick="resetContractForm()" type="button">Limpar dados do proprietário</button>
@@ -174,14 +176,17 @@
       <div class="c-sign-block">
         <div>
           O COMODANTE,
+          <div class="c-sign-area"></div>
           <div class="c-sign-line"><span class="c-fill" data-out="owner_name"></span></div>
         </div>
         <div>
           O COMODATÁRIO,
+          <%- include('../partials/sealImages') %>
           <div class="c-sign-line">
             <span class="c-fill" data-out="company_name"></span><br>
             Representado por <span class="c-fill" data-out="company_manager"></span> – Gerente.
           </div>
+          <%- include('../partials/sealStamp') %>
         </div>
       </div>
     </div>

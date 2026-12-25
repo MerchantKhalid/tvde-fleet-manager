@@ -3,3 +3,7 @@ node_modules/
 dev.db
 *.log
 /exports
+
+# company stamp and signature
+private/*
+!private/README.txt
