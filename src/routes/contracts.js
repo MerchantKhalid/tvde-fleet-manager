@@ -39,11 +39,16 @@ const SEAL_DIR = path.join(__dirname, '../../private');
 const SEAL_FILES = { stamp: 'stamp.png', signature: 'signature.png' };
 
 router.get('/seal/:name', (req, res) => {
-  const file = SEAL_FILES[req.params.name];
+  const fs = require('fs');
+  const name = req.params.name;
+  const file = SEAL_FILES[name];
   if (!file) return res.sendStatus(404);
-  res.sendFile(file, { root: SEAL_DIR, headers: { 'Cache-Control': 'private, no-store' } }, (err) => {
-    if (err && !res.headersSent) res.sendStatus(404);
-  });
+  res.set('Cache-Control', 'private, no-store');
+  const local = SEAL_DIR + '/' + file;
+  const secret = '/etc/secrets/' + name + '.b64';
+  if (fs.existsSync(local)) return res.sendFile(local);
+  if (fs.existsSync(secret)) return res.type('png').send(Buffer.from(fs.readFileSync(secret, 'utf8'), 'base64'));
+  res.sendStatus(404);
 });
 
 module.exports = router;
